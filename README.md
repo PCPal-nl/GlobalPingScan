@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Zutphen.Online Netwerk Radar
 
-## Getting Started
+De website [scan.zutphen.online](https://scan.zutphen.online): meet hoe snel en bereikbaar een website is, vanuit onze eigen Globalping-node in Zutphen en meetpunten over de hele wereld.
 
-First, run the development server:
+| Test | Wat hij doet |
+|---|---|
+| Snelheidstest | Laadtijd van de pagina vanuit Zutphen, Frankfurt, Londen, New York, Tokio en Sydney, opgesplitst per fase. Volgt doorverwijzingen binnen dezelfde website. |
+| DNS Propagatie | Vergelijkt de antwoorden van naamservers in alle werelddelen (A, AAAA, CNAME, MX, NS, TXT). |
+| Traceroute Map | De route vanuit Zutphen met netwerk, reactietijd en geschatte plaats per stap. |
+| Censuur Scanner | Vergelijkt China, Rusland, Iran en Turkije met Nederland, en maakt verschil tussen een blokkade en een website die zelf weigert. |
+| CDN Routing | Welk CDN antwoordt, uit welke stad, en hoe dichtbij dat is. |
+| SSL Checker | Geldigheid en einddatum van het certificaat, per werelddeel. |
+| Badge | `/api/badge/<domein>` geeft een SVG met de reactietijd vanuit Zutphen. |
+
+## Opbouw
+
+- `src/lib/doel.ts`: maakt van invoer een kale domeinnaam. IP-adressen, poorten, paden en interne namen worden geweigerd.
+- `src/lib/limiet.ts`: maximum per bezoeker, per website en voor het geheel.
+- `src/lib/globalping.ts`: koppeling met Globalping, en de stand van onze node. Is die weg, dan meet een ander Nederlands meetpunt.
+- `src/lib/metingen.ts`: voert de metingen uit. Dezelfde vraag binnen een minuut wordt één keer gemeten.
+- `src/lib/duiding.ts` en `src/lib/route.ts`: van meetgegevens naar gewone taal.
+- `src/components`: de pagina.
+
+## Gebruik
+
+Node 22.18 of nieuwer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm test        # tegen een nagebootst Globalping, stuurt niets naar buiten
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Instellingen in `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Naam | Uitleg |
+|---|---|
+| `GLOBALPING_API_TOKEN` | Token van [dash.globalping.io](https://dash.globalping.io). Zonder token geldt de lagere limiet per IP-adres. |
+| `ZUTPHEN_NODE_TAG` | Label van de eigen node, standaard `u-PCPal-nl`. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+De site verwacht een proxy ervoor die het echte adres van de bezoeker als laatste in `X-Forwarded-For` zet.
