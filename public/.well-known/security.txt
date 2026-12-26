@@ -1,0 +1,9 @@
+# Beveiligingsprobleem gevonden op scan.zutphen.online? Meld het hier.
+# Found a security issue on scan.zutphen.online? Please report it here.
+Contact: https://github.com/PCPal-nl/GlobalPingScan/security/advisories/new
+Contact: https://pcpal.nl/contact/
+Encryption: https://pcpal.nl/.well-known/pgp-key.txt
+Policy: https://github.com/PCPal-nl/GlobalPingScan/blob/main/SECURITY.md
+Expires: 2027-11-01T00:00:00.000Z
+Preferred-Languages: nl, en
+Canonical: https://scan.zutphen.online/.well-known/security.txt
