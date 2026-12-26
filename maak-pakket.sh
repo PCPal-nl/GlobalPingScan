@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bouwt het productiepakket: de gebouwde site met alleen de pakketten die hij nodig heeft. Gebruik: ./maak-pakket.sh <doelbestand.tar.gz>
 set -euo pipefail
-cd "$(dirname "$0")"; uit=$(realpath -m "$1"); d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+cd "$(dirname "$0")"; uit=$(realpath -m "$1"); mkdir -p "$(dirname "$uit")"; d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 export NEXT_TELEMETRY_DISABLED=1
 npm ci --no-audit --no-fund; npm test; rm -rf .next; npx next build
 cp package.json package-lock.json next.config.mjs README.md "$d/"; cp -r public "$d/"

@@ -40,3 +40,12 @@ Instellingen in `.env.local`:
 | `ZUTPHEN_NODE_TAG` | Label van de eigen node, standaard `u-PCPal-nl`. |
 
 De site verwacht een proxy ervoor die het echte adres van de bezoeker als laatste in `X-Forwarded-For` zet.
+
+## Uitbrengen
+
+Een push naar `main` komt vanzelf live:
+
+1. GitHub Actions (`.github/workflows/uitgave.yml`) controleert of er geen sleutels in de code staan, draait de tests, bouwt de site met `maak-pakket.sh` en zet het resultaat als uitgave klaar.
+2. De webserver kijkt elke 2 minuten of er een nieuwe uitgave is. Hij controleert de controlesom, draait de nieuwe versie eerst proef naast de oude en wisselt pas als die werkt. Lukt het niet, dan blijft de oude versie staan.
+
+De laatste vijf uitgaven blijven bewaard. Het token en andere instellingen staan alleen op de webserver en horen nooit in deze repository, want die is openbaar.

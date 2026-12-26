@@ -1,0 +1,43 @@
+# Elke push naar main: testen, bouwen en als uitgave klaarzetten. De webserver haalt de nieuwste uitgave zelf op.
+# Er zijn geen geheimen nodig: het Globalping-token staat alleen op de webserver.
+name: Testen en uitbrengen
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: uitgave-${{ github.ref }}
+jobs:
+  uitgave:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write # alleen voor het aanmaken van de uitgave; het token gaat alleen naar die ene stap
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Geen sleutels of instellingen in de code
+        run: |
+          if git ls-files | grep -E '(^|/)\.env|\.(pem|key|p12)$|(^|/)id_(rsa|ed25519|ecdsa)'; then echo "::error::Dit bestand hoort niet in de repository"; exit 1; fi
+          if git grep -nIE -e '-----BEGIN [A-Z ]*PRIVATE KEY' -e 'GLOBALPING_API_TOKEN *= *[A-Za-z0-9]{8}' -- ':!.github'; then echo "::error::Er staat een sleutel in de code"; exit 1; fi
+      - name: Testen en bouwen
+        run: ./maak-pakket.sh uit/scan.tar.gz
+      - name: Stijl
+        run: npx eslint src test next.config.mjs
+      - name: Uitgave klaarzetten
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versie="v$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+          printf 'versie=%s\ncommit=%s\nsha256=%s\n' "$versie" "$GITHUB_SHA" "$(sha256sum uit/scan.tar.gz | cut -d' ' -f1)" > uit/VERSIE
+          gh release create "$versie" uit/scan.tar.gz uit/VERSIE --target "$GITHUB_SHA" --title "$versie" --notes "$(git log -1 --format=%s)" --latest
+          # De laatste vijf uitgaven blijven staan, zodat teruggaan kan.
+          gh release list --limit 50 --json tagName --jq '.[5:][].tagName' | while read -r oud; do gh release delete "$oud" --yes --cleanup-tag; done
